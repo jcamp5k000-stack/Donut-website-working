@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0e09"><meta name="description" content="Donut Client — an experimental Minecraft Bedrock Android client project.">
+<title>Donut Client | Android Bedrock</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e09;--panel:#171d13;--line:#303b27;--text:#f4f7ed;--muted:#a5af98;--lime:#c9f36d}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#536c2b55,transparent 55%),radial-gradient(ellipse at -10% 40%,#334a2350,transparent 50%),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}.wrap{width:min(1100px,calc(100% - 36px));margin:auto}
+header{position:sticky;top:0;z-index:10;background:#0b0e09d9;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12}
+nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-size:13px;font-weight:950;letter-spacing:.13em}
+.logo{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--lime);color:#10150a;font-size:22px;box-shadow:0 0 28px #c9f36d35}
+.navlinks{display:flex;gap:25px;align-items:center}.navlinks a{font-size:13px;color:var(--muted);text-decoration:none}.navlinks a:hover{color:var(--lime)}
+.hero{padding:95px 0 70px;display:grid;grid-template-columns:1.1fr .9fr;gap:45px;align-items:center;min-height:600px}
+.tag{display:inline-flex;align-items:center;gap:9px;border:1px solid #c9f36d40;background:#c9f36d0c;color:var(--lime);border-radius:99px;padding:6px 12px;font-size:10px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:pulse 1.8s infinite}
+h1{font-size:clamp(55px,8vw,94px);line-height:.93;letter-spacing:-.075em;margin:24px 0 18px;font-weight:950}h1 span{color:var(--lime);text-shadow:0 0 38px #c9f36d25}
+.lead{max-width:590px;color:var(--muted);font-size:18px}.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 21px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:850;transition:transform .22s,box-shadow .22s,background .22s}
+.btn:hover{transform:translateY(-3px)}.primary{background:var(--lime);color:#11160b;box-shadow:0 10px 30px #c9f36d22}.primary:hover{box-shadow:0 14px 40px #c9f36d40;background:#dcff91}.secondary{border:1px solid #ffffff25;background:#ffffff08}
+.small{font-size:11px;color:#7f8b72;margin-top:13px}
+.visual{position:relative;min-height:370px;display:grid;place-items:center}.halo{position:absolute;width:320px;height:320px;border:1px solid #c9f36d25;border-radius:50%;animation:spin 28s linear infinite}.halo:before,.halo:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 16px var(--lime)}.halo:before{top:42px;left:38px}.halo:after{right:9px;bottom:85px}
+.glow{position:absolute;width:250px;height:250px;border-radius:50%;background:#a5d34b25;filter:blur(65px);animation:breathe 4s ease-in-out infinite alternate}
+.mock{position:relative;width:min(320px,95%);padding:23px;border:1px solid #c9f36d45;border-radius:23px;background:linear-gradient(145deg,#26351c,#12170f);box-shadow:0 25px 80px #0009;transform:rotate(2deg);animation:float 5s ease-in-out infinite}
+.mocktop{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff18;padding-bottom:17px;font-size:11px;font-weight:900;letter-spacing:.12em}.status{color:var(--lime);font-size:9px}
+.muted{color:#87937b;font-size:10px;text-transform:uppercase;letter-spacing:.13em;margin:20px 0 6px}.mock h2{font-size:25px;line-height:1.1;margin:0}.mockrow{display:flex;justify-content:space-between;padding:12px;margin-top:13px;background:#ffffff0a;border-radius:10px;font-size:12px}.on{color:var(--lime)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:-5px}.stat,.card,.specs{border:1px solid #ffffff13;background:#151b11d9;border-radius:16px;padding:20px}.stat b{display:block;color:var(--lime);font-size:18px}.stat span{font-size:11px;color:var(--muted)}
+section{padding:95px 0 0}.kicker{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);font-weight:900}h2{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.055em;margin:10px 0 12px}.intro{max-width:680px;color:var(--muted);margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:32px}.card{min-height:190px;transition:transform .25s,border-color .25s,background .25s}.card:hover{transform:translateY(-6px);border-color:#c9f36d65;background:#1c2616}.ico{width:40px;height:40px;display:grid;place-items:center;background:#c9f36d18;color:var(--lime);border-radius:11px;font-size:20px}.card h3{font-size:16px;margin:16px 0 5px}.card p{font-size:13px;color:var(--muted);margin:0}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center;margin-top:30px}.specs{padding:25px}.spec{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #ffffff12;font-size:13px}.spec:last-child{border:0}.spec span{color:var(--muted)}.spec strong{text-align:right}
+.notice{margin-top:18px;padding:14px 16px;border-left:3px solid var(--lime);background:#c9f36d0c;color:#b9c5ac;border-radius:0 10px 10px 0;font-size:12px}
+.download{margin-top:90px;padding:35px;border:1px solid #c9f36d40;border-radius:22px;background:radial-gradient(ellipse at 100% 0%,#c9f36d25,transparent 60%),#182113;display:flex;justify-content:space-between;align-items:center;gap:25px;box-shadow:0 25px 70px #0005}.download h2{font-size:34px;margin:0}.download p{color:var(--muted);font-size:13px;margin:8px 0 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}.step{padding:20px;border:1px solid #ffffff13;background:#ffffff06;border-radius:15px}.num{font-size:10px;color:var(--lime);font-weight:900;letter-spacing:.16em}.step h3{font-size:15px;margin:8px 0 4px}.step p{font-size:12px;color:var(--muted);margin:0}
+footer{margin-top:90px;padding:26px 0 35px;border-top:1px solid #ffffff12;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:#7e8973;font-size:11px}footer strong{color:var(--lime)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.reveal.show{opacity:1;transform:none}
+@keyframes pulse{50%{opacity:.35}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes breathe{to{transform:scale(1.18);opacity:.65}}@keyframes float{50%{transform:rotate(-1deg) translateY(-9px)}}
+@media(max-width:780px){.hero{grid-template-columns:1fr;padding:70px 0 55px;gap:10px}.visual{min-height:330px}.cards{grid-template-columns:1fr 1fr}.about{grid-template-columns:1fr}.stats{margin-top:10px}section{padding-top:75px}}
+@media(max-width:560px){.wrap{width:calc(100% - 30px)}.navlinks{gap:12px}.navlinks a:not(.navcta){display:none}h1{font-size:62px}.lead{font-size:15px}.stats,.cards,.steps{grid-template-columns:1fr}.stat{padding:15px 17px}.download{margin-top:65px;padding:24px;align-items:flex-start;flex-direction:column}.download h2{font-size:29px}footer{margin-top:65px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+.gui-showcase{margin-top:34px;padding:18px;border:1px solid #c9f36d35;border-radius:22px;background:linear-gradient(145deg,#1a2114,#10140d);box-shadow:0 25px 75px #0007}
+.gui-window{display:grid;grid-template-columns:155px 1fr;min-height:355px;overflow:hidden;border:1px solid #ffffff16;border-radius:15px;background:#0e120c}
+.gui-side{padding:17px 12px;background:#151c10;border-right:1px solid #ffffff12}
+.gui-brand{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:950;letter-spacing:.12em;margin-bottom:23px}
+.gui-brand i{font-style:normal;display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:var(--lime);color:#111}
+.gui-tab{width:100%;display:flex;align-items:center;gap:9px;padding:10px 9px;border:0;border-radius:8px;background:transparent;color:#9ba68f;text-align:left;font:700 11px system-ui;cursor:pointer;margin:3px 0;transition:.2s}
+.gui-tab:hover,.gui-tab.active{background:#c9f36d18;color:var(--lime)}
+.gui-main{padding:20px}
+.gui-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid #ffffff12}
+.gui-head strong{font-size:15px}.gui-head span{font-size:9px;color:var(--lime);letter-spacing:.12em}
+.gui-sub{font-size:10px;color:#87937b;margin:6px 0 18px}
+.gui-modules{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gui-module{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;border:1px solid #ffffff12;border-radius:10px;background:#ffffff06}
+.gui-module b{display:block;font-size:11px}.gui-module small{display:block;color:#849078;font-size:9px;margin-top:3px}
+.gui-switch{flex:0 0 auto;width:31px;height:18px;padding:2px;border:0;border-radius:20px;background:#46513a;cursor:pointer}
+.gui-switch:after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#a5af98;transition:transform .18s,background .18s}
+.gui-switch[aria-pressed="true"]{background:#718f3c}
+.gui-switch[aria-pressed="true"]:after{transform:translateX(13px);background:var(--lime)}
+.gui-foot{display:flex;justify-content:space-between;gap:12px;margin-top:15px;color:#738069;font-size:9px}
+.gui-caption{margin:12px 4px 0;color:#849078;font-size:10px}
+@media(max-width:560px){.gui-showcase{padding:9px}.gui-window{grid-template-columns:105px 1fr;min-height:330px}.gui-side{padding:12px 7px}.gui-main{padding:13px 10px}.gui-tab{font-size:10px;padding:9px 6px}.gui-modules{grid-template-columns:1fr}.gui-module{padding:10px}.gui-head strong{font-size:13px}}
+
+</style>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="#top"><span class="logo">D</span> DONUT CLIENT</a><div class="navlinks"><a href="#features">Features</a><a href="#gui">GUI Preview</a><a href="#about">About</a><a href="#install">Install</a><a class="btn secondary navcta" href="#download">Download</a></div></nav></header>
+<main id="top">
+<div class="wrap">
+<section class="hero">
+<div><div class="tag"><i class="dot"></i> Minecraft Bedrock · Android project</div><h1>DONUT<br><span>CLIENT.</span></h1>
+<p class="lead">A mobile-focused Minecraft Bedrock client project built around an Android interface, quick-access controls, and an evolving set of experimental tools.</p>
+<div class="buttons"><a class="btn primary" href="app-debug.apk" download>↓ &nbsp; Download APK</a><a class="btn secondary" href="#features">Explore the project ↘</a></div>
+<div class="small">Experimental build · Check compatibility and permissions before installing.</div></div>
+<div class="visual"><div class="glow"></div><div class="halo"></div><div class="mock"><div class="mocktop"><span>DONUT CLIENT</span><span class="status">● PROJECT BUILD</span></div><div class="muted">Mobile interface</div><h2>Your game.<br>Your controls.</h2><div class="mockrow"><span>Quick access panel</span><span class="on">●</span></div><div class="mockrow"><span>Overlay controls</span><span class="on">●</span></div><div class="mockrow"><span>Experimental tools</span><span>IN DEVELOPMENT</span></div></div></div>
+</section>
+<div class="stats"><div class="stat"><b>Android</b><span>Designed for mobile devices</span></div><div class="stat"><b>ARM64</b><span>64-bit device target</span></div><div class="stat"><b>v7.5</b><span>Project version · update per release</span></div></div>
+
+<section id="features"><div class="reveal"><div class="kicker">What it's about</div><h2>A client project<br>made for mobile.</h2><p class="intro">Donut Client focuses on bringing a compact, touch-friendly companion interface to the Minecraft Bedrock Android experience. The project is experimental, and available tools depend on the build you install.</p></div>
+<div class="cards">
+<article class="card reveal"><div class="ico">▦</div><h3>Quick-access interface</h3><p>A mobile-oriented panel designed to make project controls easier to reach while using your device.</p></article>
+<article class="card reveal"><div class="ico">◉</div><h3>Overlay controls</h3><p>The project includes an Android overlay-service approach for showing and managing its on-screen interface.</p></article>
+<article class="card reveal"><div class="ico">⌁</div><h3>Touch-first design</h3><p>Built with phone use in mind, with an emphasis on accessible controls and a compact layout.</p></article>
+<article class="card reveal"><div class="ico">◇</div><h3>Bedrock-focused</h3><p>Developed as a Minecraft Bedrock Android project, with version compatibility depending on the release.</p></article>
+<article class="card reveal"><div class="ico">⚙</div><h3>Experimental development</h3><p>Features and integrations are evolving. Only rely on functions confirmed to work in your installed build.</p></article>
+<article class="card reveal"><div class="ico">↗</div><h3>Ongoing updates</h3><p>Use this page to publish new APK builds and share release notes as the project progresses.</p></article>
+</div></section>
+
+
+<section id="gui"><div class="kicker">Interface preview</div><h2>Take a look<br>inside the GUI.</h2>
+<p class="intro">A visual concept of how a compact Donut Client menu could be organized on mobile. Use the category buttons and switches to preview the layout.</p>
+<div class="gui-showcase reveal">
+  <div class="gui-window">
+    <aside class="gui-side">
+      <div class="gui-brand"><i>D</i> DONUT CLIENT</div>
+      <button class="gui-tab active" data-gui-tab="overview">◈ &nbsp; Overview</button>
+      <button class="gui-tab" data-gui-tab="visuals">◉ &nbsp; Visuals</button>
+      <button class="gui-tab" data-gui-tab="movement">⌁ &nbsp; Movement</button>
+      <button class="gui-tab" data-gui-tab="player">⚙ &nbsp; Player</button>
+    </aside>
+    <div class="gui-main">
+      <div class="gui-head"><strong id="gui-title">Overview</strong><span>PREVIEW BUILD</span></div>
+      <div class="gui-sub" id="gui-description">Example menu layout · toggle controls are only a website preview.</div>
+      <div class="gui-modules" id="gui-modules">
+        <div class="gui-module"><div><b>Chunk Finder</b><small>Example module</small></div><button class="gui-switch" aria-label="Preview Chunk Finder toggle" aria-pressed="false"></button></div>
+        <div class="gui-module"><div><b>Third Person X-Ray</b><small>Example module</small></div><button class="gui-switch" aria-label="Preview Third Person X-Ray toggle" aria-pressed="false"></button></div>
+        <div class="gui-module"><div><b>Entity ESP</b><small>Example module</small></div><button class="gui-switch" aria-label="Preview Entity ESP toggle" aria-pressed="false"></button></div>
+        <div class="gui-module"><div><b>Coordinates</b><small>Example module</small></div><button class="gui-switch" aria-label="Preview Coordinates toggle" aria-pressed="true"></button></div>
+      </div>
+      <div class="gui-foot"><span>DONUT CLIENT · GUI CONCEPT</span><span>ANDROID</span></div>
+    </div>
+  </div>
+  <div class="gui-caption">Illustrative website mockup only — switches do not control Minecraft or change the installed APK.</div>
+</div></section>
+
+<section id="about"><div class="about"><div class="reveal"><div class="kicker">Project information</div><h2>Know what<br>you're installing.</h2><p class="intro">This download is an experimental Android APK. It is not an official Minecraft product. Read the details and check the build before installing it on your device.</p><div class="notice"><b>Compatibility note:</b> Game-version support must be verified against the exact APK release. A project target does not guarantee compatibility with every game build or launcher.</div></div>
+<div class="specs reveal"><div class="spec"><span>Project</span><strong>Donut Client</strong></div><div class="spec"><span>App format</span><strong>Android APK</strong></div><div class="spec"><span>Architecture target</span><strong>ARM64 / 64-bit</strong></div><div class="spec"><span>Project version</span><strong>7.5</strong></div><div class="spec"><span>Game edition</span><strong>Minecraft Bedrock</strong></div><div class="spec"><span>Development status</span><strong>Experimental</strong></div></div></div></section>
+
+<section id="download"><div class="download reveal"><div><div class="kicker">Get the current build</div><h2>Ready to try Donut Client?</h2><p>Download the supplied APK. Keep app-debug.apk beside this index.html file in your website repository.</p></div><a class="btn primary" href="app-debug.apk" download>↓ &nbsp; Download APK</a></div></section>
+
+<section id="install"><div class="reveal"><div class="kicker">Getting started</div><h2>Install on Android.</h2><p class="intro">Only install APKs from sources you trust. Android may show a warning for apps installed outside the Play Store.</p></div>
+<div class="steps"><article class="step reveal"><div class="num">STEP 01</div><h3>Download the APK</h3><p>Tap either Download APK button and wait for the file to finish downloading.</p></article><article class="step reveal"><div class="num">STEP 02</div><h3>Review the install prompt</h3><p>Open the file. If Android requests permission to install from that source, review the setting before allowing it.</p></article><article class="step reveal"><div class="num">STEP 03</div><h3>Install and test</h3><p>Install the app and check its permissions. Compatibility and available features can vary by device and game version.</p></article></div></section>
+</div></main>
+<footer class="wrap"><span>© <span id="year"></span> Donut Client</span><span>Developed by <strong>jcamptyz</strong></span><span>Unofficial project. Not affiliated with Mojang or Microsoft.</span></footer>
+<script>
+
+const guiContent={
+  overview:{title:"Overview",description:"Example menu layout · toggle controls are only a website preview.",modules:[["Chunk Finder","Example module"],["Third Person X-Ray","Example module"],["Entity ESP","Example module"],["Coordinates","Example module"]]},
+  visuals:{title:"Visuals",description:"Illustrative visual settings · availability depends on the actual client build.",modules:[["Entity ESP","Visual preview"],["Coordinates","HUD preview"],["Chunk Borders","World overlay"],["Tracer Lines","Visual preview"]]},
+  movement:{title:"Movement",description:"Example category layout · these controls are not connected to Minecraft.",modules:[["Sprint","Movement preview"],["Speed","Movement preview"],["Step","Movement preview"],["Safe Walk","Movement preview"]]},
+  player:{title:"Player",description:"Example player settings · shown for interface design only.",modules:[["Notifications","Interface setting"],["Menu Theme","Appearance"],["Keybinds","Control settings"],["Reset Layout","Interface setting"]]}
+};
+document.querySelectorAll("[data-gui-tab]").forEach(tab=>tab.addEventListener("click",()=>{
+  document.querySelectorAll("[data-gui-tab]").forEach(t=>t.classList.remove("active"));
+  tab.classList.add("active");
+  const data=guiContent[tab.dataset.guiTab];
+  document.getElementById("gui-title").textContent=data.title;
+  document.getElementById("gui-description").textContent=data.description;
+  document.getElementById("gui-modules").innerHTML=data.modules.map(([name,desc])=>`<div class="gui-module"><div><b>${name}</b><small>${desc}</small></div><button class="gui-switch" aria-label="Preview ${name} toggle" aria-pressed="false"></button></div>`).join("");
+  wireGuiSwitches();
+}));
+function wireGuiSwitches(){document.querySelectorAll(".gui-switch").forEach(btn=>btn.addEventListener("click",()=>btn.setAttribute("aria-pressed",btn.getAttribute("aria-pressed")==="true"?"false":"true")))}
+wireGuiSwitches();
+
+document.getElementById('year').textContent=new Date().getFullYear();
+const blocks=document.querySelectorAll('.reveal');
+if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const io=new IntersectionObserver((entries,obs)=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');obs.unobserve(e.target)}}),{threshold:.12});blocks.forEach(el=>io.observe(el));}
+else blocks.forEach(el=>el.classList.add('show'));
+</script>
+</body></html>
