@@ -10,9 +10,17 @@
 <section id="login" class="panel login"><div class="eyebrow">RESTRICTED ADMIN ACCESS</div><h1>Enter admin key</h1><p class="muted">Use an admin key issued by the owner. Owner keys do not work here.</p><form id="loginForm"><label>Admin key<input class="field" id="adminKeyInput" type="password" autocomplete="off" placeholder="ONYX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" required></label><button class="btn" type="submit">Unlock Admin Console</button></form><p id="loginMessage" class="message"></p></section>
 <section id="dashboard" class="hidden">
 <div class="heading"><div><div class="eyebrow">ONYX CONTROL CENTER</div><h1>Admin dashboard</h1><div class="muted" id="signedIn"></div><span class="pill" id="roleLabel">ADMIN</span></div><div class="right"><button class="btn secondary" id="refresh">↻ Refresh</button> <button class="btn danger" id="logout">Sign out</button></div></div>
-<div class="notice">This console only displays rewarded access keys. Owner keys are excluded by the server and cannot be listed, created, or revoked from this page.</div>
+<div class="notice">This console can create and revoke rewarded access keys. Owner keys are excluded by the server and cannot be viewed, created, or changed here.</div>
 <div class="grid"><div class="metric"><small>Registered devices</small><strong id="devices">—</strong></div><div class="metric"><small>Active rewarded keys</small><strong id="active">—</strong></div><div class="metric"><small>Expired rewarded keys</small><strong id="expired">—</strong></div><div class="metric"><small>Revoked rewarded keys</small><strong id="revoked">—</strong></div></div>
-<div class="panel section"><div class="section-head"><div><h2>Rewarded keys</h2><div class="sub">Only non-owner keys are returned by the server.</div></div><input class="search" id="search" placeholder="Search key fingerprint or status"></div><div class="table-wrap"><table><thead><tr><th>Device</th><th>Key fingerprint</th><th>Status</th><th>Issued</th><th>Expires</th><th>Action</th></tr></thead><tbody id="keys"></tbody></table></div></div>
+<div class="panel section">
+ <div class="section-head"><div><h2>Create rewarded key</h2><div class="sub">Create customer keys. Admins can manage rewarded keys only.</div></div></div>
+ <form id="createKeyForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end">
+  <label>Duration (days)<input class="field" id="keyDuration" type="number" min="1" max="3650" step="1" value="30" required></label>
+  <label>Device ID (optional)<input class="field" id="keyDeviceId" type="text" placeholder="Leave blank for any device"></label>
+  <button class="btn" id="createKeyBtn" type="submit">＋ Create key</button>
+ </form>
+ <div id="createdKeyWrap" class="notice hidden"><strong>New key — copy it now:</strong><div id="createdKeyText" class="hash" style="margin:8px 0"></div><button class="btn secondary small" id="copyCreatedKey" type="button">Copy key</button><div class="sub">The full key is shown only once. Save it before leaving this page.</div></div>
+</div><div class="panel section"><div class="section-head"><div><h2>Rewarded keys</h2><div class="sub">Only non-owner keys are returned by the server.</div></div><input class="search" id="search" placeholder="Search key fingerprint or status"></div><div class="table-wrap"><table><thead><tr><th>Device</th><th>Key fingerprint</th><th>Status</th><th>Issued</th><th>Expires</th><th>Action</th></tr></thead><tbody id="keys"></tbody></table></div></div>
 <div class="panel section"><div class="section-head"><div><h2>Recent activity</h2><div class="sub">Rewarded-key events only.</div></div></div><div class="table-wrap"><table><thead><tr><th>When</th><th>Event</th><th>Device</th><th>Details</th></tr></thead><tbody id="events"></tbody></table></div></div>
 <div id="ownerTools" class="panel section hidden"><div class="section-head"><div><h2>Admin access management</h2><div class="sub">Owner-only: allowlist or remove admin email addresses.</div></div></div><form id="addAdminForm" class="tools"><input class="field" style="max-width:420px;margin:0" id="adminEmail" type="email" placeholder="admin@example.com" required><button class="btn" type="submit">＋ Add admin</button></form><div id="adminMessage" class="message"></div><h3>Approved admins</h3><div id="adminList" class="admin-list"></div></div>
 <p id="message" class="message"></p>
@@ -21,7 +29,7 @@
 const SUPABASE_URL="https://gtdcdomoewlcguadlboi.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0ZGNkb21vZXdsY2d1YWRsYm9pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5ODUzNjUsImV4cCI6MjExMzU2MTM2NX0.h_c1o3kl7WFrBrG7ssj6qoKNbHa2EDgVVmIDZbMPNcs";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const $=id=>document.getElementById(id),fmt=v=>v?new Date(v).toLocaleString():"—";let dashboardData={},adminKey="";
+const $=id=>document.getElementById(id),fmt=v=>v?new Date(v).toLocaleString():"—";let dashboardData={},adminKey="",lastCreatedKey="";
 async function api(body){const {data,error}=await sb.functions.invoke("admin-dashboard",{body:{...body,admin_key:adminKey}});if(error)throw error;if(data?.error)throw new Error(data.error);return data}
 function rowEmpty(el,n,msg){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=n;td.textContent=msg;td.style.textAlign="center";td.style.color="#9da5bd";tr.append(td);el.append(tr)}
 async function showDashboard(){ $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("signedIn").textContent="Authenticated with admin key";await load()}
@@ -30,5 +38,15 @@ function renderKeys(){const body=$("keys");body.replaceChildren();const q=$("sea
 function renderEvents(){const body=$("events");body.replaceChildren();const rows=dashboardData.keyEvents||[];if(!rows.length){rowEmpty(body,4,"No recent rewarded-key activity.");return}for(const e of rows){const tr=document.createElement("tr"),vals=[fmt(e.created_at),e.event_type||"—",e.device_id_hash?"ONYX-DVC-"+e.device_id_hash.slice(0,4).toUpperCase()+"…":"—",e.details?.source||"—"];for(const v of vals){const td=document.createElement("td");td.textContent=v;tr.append(td)}body.append(tr)}}
 async function revoke(id){if(!confirm("Revoke this rewarded key?"))return;try{await api({action:"revoke",key_id:id});await load()}catch(e){$("message").textContent=e.message}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();adminKey=$("adminKeyInput").value.trim().toUpperCase();$("loginMessage").textContent="Checking admin key…";try{await showDashboard();if(!$("dashboard").classList.contains("hidden"))$("adminKeyInput").value=""}catch(err){$("loginMessage").textContent=err.message||"Could not verify admin key"}});
-$("refresh").onclick=load;$("search").addEventListener("input",renderKeys);$("logout").onclick=()=>{adminKey="";dashboardData={};$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");$("adminKeyInput").value=""};
+
+$("createKeyForm").addEventListener("submit",async e=>{
+ e.preventDefault();const days=Number($("keyDuration").value),device=$("keyDeviceId").value.trim(),btn=$("createKeyBtn");
+ if(!Number.isSafeInteger(days)||days<1||days>3650){$("message").textContent="Choose 1 to 3650 days.";return;}
+ btn.disabled=true;btn.textContent="Creating…";$("message").textContent="Creating rewarded key…";
+ try{const result=await api({action:"create_key",duration_days:days,device_id:device});if(!result?.key)throw new Error("Server did not return the new key.");lastCreatedKey=result.key;$("createdKeyText").textContent=lastCreatedKey;$("createdKeyWrap").classList.remove("hidden");$("message").textContent="Key created. Copy and save it now.";$("keyDeviceId").value="";await load();}
+ catch(err){$("message").textContent=err.message||"Could not create key.";}
+ finally{btn.disabled=false;btn.textContent="＋ Create key";}
+});
+$("copyCreatedKey").addEventListener("click",async()=>{if(!lastCreatedKey)return;try{await navigator.clipboard.writeText(lastCreatedKey);$("copyCreatedKey").textContent="Copied!";setTimeout(()=>$("copyCreatedKey").textContent="Copy key",1600)}catch{$("message").textContent="Copy failed. Select and copy the key text manually."}});
+\n$("refresh").onclick=load;$("search").addEventListener("input",renderKeys);$("logout").onclick=()=>{adminKey="";dashboardData={};$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");$("adminKeyInput").value=""};
 </script></body></html>
