@@ -13,7 +13,7 @@
 <main class="wrap">
 <section id="login" class="panel login">
 <h1>Owner sign in</h1><p class="muted">Sign in with your authorized Onyx administrator account.</p>
-<form id="loginForm"><label>Email<input class="field" id="email" type="email" autocomplete="username" required value="jcamp5k000@gmail.com"></label><label>Password<input class="field" id="password" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button></form><p id="loginMessage" class="muted"></p>
+<form id="loginForm"><label>Email<input class="field" id="email" type="email" name="owner-login-id" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email" required></label><label>Password<input class="field" id="password" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button></form><p id="loginMessage" class="muted"></p>
 </section>
 <section id="dashboard" class="hidden">
 <div class="bar"><div><h1 style="margin:0">Owner analytics</h1><div class="muted" id="signedIn"></div></div><div><button class="btn" id="refresh">Refresh</button> <button class="btn" id="logout">Sign out</button></div></div>
@@ -35,7 +35,7 @@
 <script>
 const SUPABASE_URL="https://gtdcdomoewlcguadlboi.supabase.co";
 const SUPABASE_KEY="sb_publishable_13sSJvdMgv4Dx4BIb9o7ew_i5iuSE0T";
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
 const fmt=v=>v?new Date(v).toLocaleString():"—";
 function showDashboard(user){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("signedIn").textContent=user.email||"";load()}
@@ -55,7 +55,7 @@ async function load(){
 async function revoke(id){if(!confirm("Revoke this rewarded key?"))return;$("message").textContent="Revoking…";const {data,error}=await sb.functions.invoke("owner-dashboard",{body:{action:"revoke",key_id:id}});if(error||data?.error){$("message").textContent=error?.message||data.error;return}await load()}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMessage").textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginMessage").textContent=error.message;return}showDashboard(data.user)});
 $("refresh").onclick=load;$("logout").onclick=async()=>{await sb.auth.signOut();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden")};
-sb.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user)});
-sb.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard(session.user)});
+// Do not restore an owner session on a shared/public browser.
+// Owner access is available only after a fresh sign-in in this browser tab.
 </script>
 </body></html>
