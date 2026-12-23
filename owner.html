@@ -55,13 +55,12 @@ $("createKeyBtn").addEventListener("click",async()=>{
   const daysRaw=$("durationDaysInput").value.trim();
   const days=Number(daysRaw);
   if(daysRaw==="" || !Number.isSafeInteger(days) || days<0){$("message").textContent="Enter 0 for lifetime or a whole number of days (1 or more).";return;}
-  const expiresAt=days===0?null:new Date(Date.now()+days*86400000).toISOString();
   const durationText=days===0?"lifetime":days+" day(s)";
   const lockText=deviceId?"locked to the device ending in "+deviceId.slice(-4):"available on any device";
   if(!confirm("Create a "+durationText+" key, "+lockText+"?"))return;
   $("createKeyBtn").disabled=true;$("createKeyBtn").textContent="Creating…";$("message").textContent="Creating key…";
   try{
-    const result=await api({action:"create_key",key_type:"owner",device_id:deviceId,expires_at:expiresAt});
+    const result=await api({action:"create_key",key_type:"owner",device_id:deviceId,duration_days:days});
     lastCreatedKey=result.key;$("createdKeyText").textContent=lastCreatedKey;$("deviceIdInput").value="";$("durationDaysInput").value="0";$("createdKeyWrap").classList.remove("hidden");
     $("message").textContent="New ONYX key created. Copy and save it now.";
     await load();
