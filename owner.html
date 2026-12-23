@@ -25,7 +25,7 @@ main{padding:36px 0 70px}.login{width:min(460px,100%);margin:7vh auto}.panel{bac
 <div class="panel section"><div class="section-head"><div><h2>Registered devices</h2><div class="subtext">Only the last four characters of each device ID are displayed.</div></div></div><div class="table-wrap"><table><thead><tr><th>Device ID</th><th>App version</th><th>Last seen</th></tr></thead><tbody id="devicesList"></tbody></table></div></div>
 <p id="message"></p></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const SUPABASE_URL="https://gtdcdomoewlcguadlboi.supabase.co",SUPABASE_KEY="sb_publishable_13sSJvdMgv4Dx4BIb9o7ew_i5iuSE0";
+const SUPABASE_URL="https://gtdcdomoewlcguadlboi.supabase.co",SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0ZGNkb21vZXdsY2d1YWRsYm9pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5ODUzNjUsImV4cCI6MjExMzU2MTM2NX0.h_c1o3kl7WFrBrG7ssj6qoKNbHa2EDgVVmIDZbMPNcs";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id),fmt=v=>v?new Date(v).toLocaleString():"—";let dashboardData={};
 function emptyRow(body,cols,msg){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=cols;td.className="empty";td.textContent=msg;tr.appendChild(td);body.appendChild(tr)}
