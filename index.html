@@ -106,6 +106,27 @@ h1 span{background:linear-gradient(90deg,#b4a4ff,#e3e0ee,#8c84a8);background-cli
 <section class="wrap reveal"><div class="callout"><b>Compatibility & feature note</b><br>This page describes code and bundled files detected inside the uploaded APK. Finding a module class or resource pack in an APK does not prove that every feature works in every Minecraft version, server, or device. Verify behavior in your own installation and follow server rules.</div></section>
 <section class="wrap reveal" id="install"><div class="head"><div class="eyebrow">Ready to try it?</div><h2>Get the Android build.</h2><p>Download the APK from this website. Keep <code>app-debug.apk</code> beside <code>index.html</code> in your GitHub Pages repository so the download link works.</p></div><div class="steps"><div class="step"><b>01 · Download</b>Tap the APK download button. Check that the download completes before opening it.</div><div class="step"><b>02 · Install</b>Android may ask you to allow installs from your browser or file manager. Only install builds you trust.</div><div class="step"><b>03 · Launch</b>Open Onyx Client and follow the prompts shown in the app. Minecraft compatibility can vary by build.</div></div><div class="actions"><a class="btn primary" href="app-debug.apk" download>↓ Download APK</a><a class="btn secondary" href="https://github.com/jcamp5k000-stack/Donut-website-working" target="_blank" rel="noopener">Website repository</a></div></section>
 </main>
+<section id="live-statistics" class="wrap" style="padding:54px 0 68px">
+  <div class="head"><span class="eyebrow">ONYX NETWORK</span><h2>Live Statistics</h2><p>Current key and device activity across ONYX.</p></div>
+  <div class="stats-grid">
+    <div class="stat-card"><small>Registered Devices</small><strong id="publicDevices">—</strong></div>
+    <div class="stat-card"><small>Active Keys</small><strong id="publicActive">—</strong></div>
+    <div class="stat-card"><small>Expired Keys</small><strong id="publicExpired">—</strong></div>
+    <div class="stat-card"><small>Revoked Keys</small><strong id="publicRevoked">—</strong></div>
+    <div class="stat-card"><small>Verified Ad Completions</small><strong id="publicAds">—</strong></div>
+    <div class="stat-card"><small>Online · Last 5 Minutes</small><strong id="publicOnline">—</strong></div>
+  </div><p id="statsUpdated" class="muted" style="text-align:center;font-size:.82rem;margin-top:14px">Loading live statistics…</p>
+</section>
+<style>
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.stat-card{padding:22px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#171f30,#101624);box-shadow:0 12px 34px #0003}
+.stat-card small{display:block;color:var(--muted);font-size:.82rem}
+.stat-card strong{display:block;font-size:2rem;line-height:1.2;margin-top:8px;color:var(--cyan)}
+@media(max-width:650px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-card{padding:15px}.stat-card strong{font-size:1.55rem}}
+</style>
+<script>
+(async()=>{const ids={devices:"publicDevices",activeKeys:"publicActive",expiredKeys:"publicExpired",revokedKeys:"publicRevoked",verifiedAds:"publicAds",onlineDevices:"publicOnline"};try{const r=await fetch("https://gtdcdomoewlcguadlboi.supabase.co/functions/v1/public-stats");if(!r.ok)throw new Error("Stats unavailable");const d=await r.json();for(const [k,id] of Object.entries(ids))document.getElementById(id).textContent=Number(d[k]??0).toLocaleString();document.getElementById("statsUpdated").textContent="Updated "+new Date(d.updatedAt).toLocaleString()}catch(e){document.getElementById("statsUpdated").textContent="Live statistics are temporarily unavailable."}})();
+</script>
 <footer><div class="wrap foot"><span><b>ONYX CLIENT</b> · Bedrock on Android</span><span>Developed by <b>jcamptyz</b> · <a href="owner.html">Owner login</a></span></div></footer>
 <script>
 const data={
