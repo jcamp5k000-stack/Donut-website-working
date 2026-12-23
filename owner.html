@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090914"><title>Onyx Owner Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#080914;--panel:#12162a;--line:#343052;--purple:#a78bfa;--cyan:#67e8f9;--muted:#aab1c5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#7046c933,transparent 35%),var(--bg);color:#f7f7fb;font:15px/1.55 system-ui,Arial}.wrap{width:min(1100px,92%);margin:auto}header{padding:22px 0;border-bottom:1px solid #ffffff18}.brand{font-weight:950;letter-spacing:.12em}.brand span{color:var(--purple)}main{padding:35px 0}.panel,.metric{background:linear-gradient(145deg,#171c32,#101423);border:1px solid var(--line);border-radius:16px;padding:20px}.login{max-width:430px;margin:45px auto}.field{display:block;width:100%;margin:8px 0 14px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#090d19;color:white}.btn{border:0;border-radius:10px;padding:12px 17px;background:linear-gradient(100deg,var(--purple),var(--cyan));color:#090914;font-weight:850;cursor:pointer}.muted{color:var(--muted)}.hidden{display:none}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:20px 0}.metric small{display:block;color:var(--muted)}.metric strong{display:block;font-size:2rem;margin-top:5px}.bar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin:20px 0}table{width:100%;border-collapse:collapse;font-size:.86rem}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #ffffff16;overflow-wrap:anywhere}th{color:var(--cyan)}.revoke{background:#4a2033;color:#ffd6e4;border:1px solid #a94a70;border-radius:8px;padding:7px 10px;cursor:pointer}.notice{padding:12px;border:1px solid #a78bfa66;background:#a78bfa12;border-radius:10px;color:#d9d1ff;margin:14px 0}#message{min-height:24px;color:#fbbf24}@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}table{font-size:.75rem}th,td{padding:8px 4px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">◈ ONYX <span>OWNER</span></div></div></header>
+<main class="wrap">
+<section id="login" class="panel login">
+<h1>Owner sign in</h1><p class="muted">Sign in with your authorized Onyx administrator account.</p>
+<form id="loginForm"><label>Email<input class="field" id="email" type="email" autocomplete="username" required value="jcamp5k000@gmail.com"></label><label>Password<input class="field" id="password" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button></form><p id="loginMessage" class="muted"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="bar"><div><h1 style="margin:0">Owner analytics</h1><div class="muted" id="signedIn"></div></div><div><button class="btn" id="refresh">Refresh</button> <button class="btn" id="logout">Sign out</button></div></div>
+<div class="notice">Rewarded-ad issuance is not enabled yet. These analytics will populate as verified ad callbacks, app sessions, and key activity begin arriving.</div>
+<div class="grid">
+<div class="metric"><small>Registered devices</small><strong id="devices">—</strong></div>
+<div class="metric"><small>Active keys</small><strong id="active">—</strong></div>
+<div class="metric"><small>Expired keys</small><strong id="expired">—</strong></div>
+<div class="metric"><small>Revoked keys</small><strong id="revoked">—</strong></div>
+<div class="metric"><small>Verified ad completions</small><strong id="ads">—</strong></div>
+<div class="metric"><small>Online devices · last 5 min</small><strong id="online">—</strong></div>
+</div>
+<div class="panel" style="margin:18px 0"><h2>Recent keys</h2><div style="overflow-x:auto"><table><thead><tr><th>Device</th><th>Type</th><th>Status</th><th>Issued</th><th>Expires</th><th>Action</th></tr></thead><tbody id="keys"><tr><td colspan="6" class="muted">No key activity yet.</td></tr></tbody></table></div></div>
+<div class="panel"><h2>Recent devices</h2><div style="overflow-x:auto"><table><thead><tr><th>Device ID · last 4</th><th>App version</th><th>Last seen</th></tr></thead><tbody id="devicesList"></tbody></table></div></div>
+<p id="message"></p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://gtdcdomoewlcguadlboi.supabase.co";
+const SUPABASE_KEY="sb_publishable_13sSJvdMgv4Dx4BIb9o7ew_i5iuSE0T";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const fmt=v=>v?new Date(v).toLocaleString():"—";
+function showDashboard(user){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("signedIn").textContent=user.email||"";load()}
+async function load(){
+ $("message").textContent="Loading…";
+ const {data,error}=await sb.functions.invoke("owner-dashboard");
+ if(error){$("message").textContent=error.message;return}
+ if(data.error){$("message").textContent=data.error;return}
+ const s=data.stats||{};
+ for(const [id,key] of [["devices","devices"],["active","activeKeys"],["expired","expiredKeys"],["revoked","revokedKeys"],["ads","verifiedAds"],["online","onlineDevices"]])$(id).textContent=s[key]??0;
+ const body=$("keys");body.innerHTML="";
+ (data.recentKeys||[]).forEach(k=>{const tr=document.createElement("tr");const vals=[(k.device_id_hash||"").slice(0,8)+"…",k.key_type,k.status,fmt(k.issued_at),fmt(k.expires_at)];vals.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});const td=document.createElement("td");if(k.status==="active"&&k.key_type==="rewarded"){const b=document.createElement("button");b.className="revoke";b.textContent="Revoke";b.onclick=()=>revoke(k.id);td.appendChild(b)}else td.textContent="—";tr.appendChild(td);body.appendChild(tr)});
+ if(!body.children.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=6;td.textContent="No key activity yet.";td.className="muted";tr.appendChild(td);body.appendChild(tr)}
+ const dev=$("devicesList");dev.innerHTML="";(data.recentDevices||[]).forEach(d=>{const tr=document.createElement("tr");[ "••••"+(d.device_id_last4||"????"),d.last_app_version||"—",fmt(d.last_seen_at)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});dev.appendChild(tr)});
+ $("message").textContent="Updated "+new Date().toLocaleTimeString();
+}
+async function revoke(id){if(!confirm("Revoke this rewarded key?"))return;$("message").textContent="Revoking…";const {data,error}=await sb.functions.invoke("owner-dashboard",{body:{action:"revoke",key_id:id}});if(error||data?.error){$("message").textContent=error?.message||data.error;return}await load()}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMessage").textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginMessage").textContent=error.message;return}showDashboard(data.user)});
+$("refresh").onclick=load;$("logout").onclick=async()=>{await sb.auth.signOut();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden")};
+sb.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user)});
+sb.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard(session.user)});
+</script>
+</body></html>
