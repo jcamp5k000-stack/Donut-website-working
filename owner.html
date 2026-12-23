@@ -20,6 +20,15 @@ main{padding:36px 0 70px}.login{width:min(460px,100%);margin:7vh auto}.panel{bac
 <div class="grid">
 <div class="metric"><small>Registered devices</small><strong id="devices">—</strong></div><div class="metric"><small>Active keys</small><strong id="active">—</strong></div><div class="metric"><small>Expired keys</small><strong id="expired">—</strong></div><div class="metric"><small>Revoked keys</small><strong id="revoked">—</strong></div><div class="metric"><small>Verified ad completions</small><strong id="ads">—</strong></div><div class="metric"><small>Online · last 5 min</small><strong id="online">—</strong></div>
 </div>
+<div class="panel section">
+  <div class="section-head"><div><h2>Create a new ONYX key</h2><div class="subtext">Rewarded keys expire after your chosen duration and lock to the first device that successfully uses them. Owner keys are lifetime keys.</div></div></div>
+  <div class="tools" style="align-items:end">
+    <label style="flex:1;min-width:170px">Key type<select id="newKeyType" class="field"><option value="rewarded">Rewarded · timed</option><option value="owner">Owner · lifetime</option></select></label>
+    <label id="newKeyDurationWrap" style="flex:1;min-width:150px">Duration (hours)<input id="newKeyHours" class="field" type="number" min="1" max="720" step="1" value="24"></label>
+    <button class="btn" id="createKeyBtn" type="button">＋ Create key</button>
+  </div>
+  <div id="createdKeyWrap" class="notice hidden"><strong>New key — copy it now:</strong><div id="createdKeyText" style="font-family:ui-monospace,monospace;overflow-wrap:anywhere;margin:8px 0"></div><button class="btn secondary small" id="copyCreatedKey" type="button">Copy key</button><div class="subtext">For security, the full key is shown only once. Save it before closing this page.</div></div>
+</div>
 <div class="panel section"><div class="section-head"><div><h2>Access keys</h2><div class="subtext">Full stored device-ID hashes and key hashes are shown below. Original device IDs and usable key strings are not stored, so hashes cannot be reversed into them. Add a custom duration to active rewarded keys.</div></div><div class="tools"><input id="keySearch" class="search" placeholder="Search device / type / status…"></div></div><div class="table-wrap"><table><thead><tr><th>Device ID hash</th><th>Key hash</th><th>Type</th><th>Status</th><th>Issued</th><th>Expires</th><th>Manage</th></tr></thead><tbody id="keys"></tbody></table></div></div>
 <div class="panel section"><div class="section-head"><div><h2>Key activity & login history</h2><div class="subtext">Successful validations, rejected attempts, extensions and revocations.</div></div><div class="tools"><select id="eventFilter" class="search"><option value="all">All activity</option><option value="validated">Successful logins</option><option value="rejected">Rejected keys</option><option value="extended">Time extensions</option><option value="revoked">Revocations</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Device</th><th>Key type</th><th>Details</th></tr></thead><tbody id="events"></tbody></table></div></div>
 <div class="panel section"><div class="section-head"><div><h2>Registered devices</h2><div class="subtext">Device IDs are privacy-masked; only the last four characters are stored and displayed.</div></div></div><div class="table-wrap"><table><thead><tr><th>Full device ID hash</th><th>App version</th><th>Last seen</th></tr></thead><tbody id="devicesList"></tbody></table></div></div>
@@ -38,5 +47,21 @@ function renderDevices(){const body=$("devicesList");body.innerHTML="";const row
 async function revokeKey(id){if(!confirm("Revoke this rewarded key? This cannot be undone."))return;$("message").textContent="Revoking key…";try{await api({action:"revoke",key_id:id});await load()}catch(e){$("message").textContent=e.message}}
 async function extendKey(id,hours){if(!confirm("Add "+hours+" hours to this rewarded key?"))return;$("message").textContent="Extending key…";try{await api({action:"extend",key_id:id,hours});await load()}catch(e){$("message").textContent=e.message}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMessage").textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginMessage").textContent=error.message;return}showDashboard(data.user)});
+let lastCreatedKey = "";
+$("newKeyType").addEventListener("change",()=>{$("newKeyDurationWrap").classList.toggle("hidden",$("newKeyType").value==="owner")});
+$("createKeyBtn").addEventListener("click",async()=>{
+  const type=$("newKeyType").value, hours=Number($("newKeyHours").value);
+  if(type==="rewarded"&&(!Number.isInteger(hours)||hours<1||hours>720)){alert("Choose a whole number from 1 to 720 hours.");return}
+  if(!confirm(type==="owner"?"Create a lifetime owner key? Anyone with this key can use owner-level access.":"Create a "+hours+"-hour key? It will bind to the first device that uses it."))return;
+  $("createKeyBtn").disabled=true;$("createKeyBtn").textContent="Creating…";$("message").textContent="Creating key…";
+  try{
+    const result=await api({action:"create_key",key_type:type,hours});
+    lastCreatedKey=result.key;$("createdKeyText").textContent=lastCreatedKey;$("createdKeyWrap").classList.remove("hidden");
+    $("message").textContent="New ONYX key created. Copy and save it now.";
+    await load();
+  }catch(e){$("message").textContent=e.message||"Could not create key"}
+  finally{$("createKeyBtn").disabled=false;$("createKeyBtn").textContent="＋ Create key"}
+});
+$("copyCreatedKey").addEventListener("click",async()=>{if(!lastCreatedKey)return;try{await navigator.clipboard.writeText(lastCreatedKey);$("copyCreatedKey").textContent="Copied!";setTimeout(()=>$("copyCreatedKey").textContent="Copy key",1800)}catch{$("message").textContent="Copy failed — select and copy the key text above."}});
 $("refresh").onclick=load;$("logout").onclick=async()=>{await sb.auth.signOut();$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");$("password").value=""};$("keySearch").addEventListener("input",renderKeys);$("eventFilter").addEventListener("change",renderEvents);
 </script></body></html>
