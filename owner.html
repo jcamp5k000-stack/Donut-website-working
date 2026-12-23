@@ -16,15 +16,15 @@ main{padding:36px 0 70px}.login{width:min(460px,100%);margin:7vh auto}.panel{bac
 <section id="login" class="panel login"><div class="eyebrow">SECURE ADMIN ACCESS</div><h1>Owner sign in</h1><p class="muted">Sign in with your authorized Onyx administrator account.</p><form id="loginForm"><label>Email<input class="field" id="email" type="email" autocomplete="username" required></label><label>Password<input class="field" id="password" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in to dashboard</button></form><p id="loginMessage"></p></section>
 <section id="dashboard" class="hidden">
 <div class="heading"><div><div class="eyebrow">CONTROL CENTER</div><h1>Owner dashboard</h1><div class="muted" id="signedIn"></div></div><div class="right"><button class="btn secondary" id="refresh">↻ Refresh data</button><button class="btn danger" id="logout">Sign out</button></div></div>
-<div class="notice">Normal keys last 24 hours. Keys you create here are lifetime. Enter a Device ID to lock a key to that device, or leave it blank to allow any device. You can revoke a key at any time.</div>
+<div class="notice">Normal keys last 24 hours. Owner keys use a number of days: 0 = lifetime; 1 or more = that many days. Enter a Device ID to lock a key to that device, or leave it blank to allow any device. You can revoke a key at any time.</div>
 <div class="grid">
 <div class="metric"><small>Registered devices</small><strong id="devices">—</strong></div><div class="metric"><small>Active keys</small><strong id="active">—</strong></div><div class="metric"><small>Expired keys</small><strong id="expired">—</strong></div><div class="metric"><small>Revoked keys</small><strong id="revoked">—</strong></div><div class="metric"><small>Verified ad completions</small><strong id="ads">—</strong></div><div class="metric"><small>Online · last 5 min</small><strong id="online">—</strong></div>
 </div>
 <div class="panel section">
-  <div class="section-head"><div><h2>Create a new ONYX key</h2><div class="subtext">Create a lifetime key or choose an exact expiration date and time. Optionally lock it to the Device ID shown in the ONYX app.</div></div></div>
+  <div class="section-head"><div><h2>Create a new ONYX key</h2><div class="subtext">Set the key duration in days. Use 0 for lifetime. Optionally lock it to the Device ID shown in the ONYX app.</div></div></div>
   <div class="tools" style="align-items:end">
     <div style="flex:1;min-width:220px"><strong>Device ID lock (optional)</strong><input class="field" id="deviceIdInput" placeholder="Paste the exact Device ID from the ONYX app" autocomplete="off" style="margin:7px 0 0"><div class="subtext">Blank = works on any device. Filled in = only that device.</div></div>
-    <div style="flex:1;min-width:200px"><strong>Expiration (optional)</strong><input class="field" id="expiresAtInput" type="datetime-local" style="margin:7px 0 0"><div class="subtext">Leave blank for forever. Otherwise the key expires at this date and time (your local time).</div></div>
+    <div style="flex:1;min-width:160px"><strong>Duration (days)</strong><input class="field" id="durationDaysInput" type="number" min="0" step="1" value="0" inputmode="numeric" style="margin:7px 0 0"><div class="subtext">0 = lifetime. 1 or more = number of days.</div></div>
     <button class="btn" id="createKeyBtn" type="button">＋ Create key</button>
   </div>
   <div id="createdKeyWrap" class="notice hidden"><strong>New key — copy it now:</strong><div id="createdKeyText" style="font-family:ui-monospace,monospace;overflow-wrap:anywhere;margin:8px 0"></div><button class="btn secondary small" id="copyCreatedKey" type="button">Copy key</button><div class="subtext">For security, the full key is shown only once. Save it before closing this page.</div></div>
@@ -52,11 +52,17 @@ let lastCreatedKey = "";
 $("createKeyBtn").addEventListener("click",async()=>{
   const deviceId=$("deviceIdInput").value.trim();
   if(deviceId && (deviceId.length<4 || deviceId.length>256)){ $("message").textContent="Enter a valid Device ID (4–256 characters)."; return; }
-  if(!confirm(deviceId ? "Create a lifetime key locked to the device ending in "+deviceId.slice(-4)+"?" : "Create a lifetime key that works on any device?"))return;
+  const daysRaw=$("durationDaysInput").value.trim();
+  const days=Number(daysRaw);
+  if(daysRaw==="" || !Number.isSafeInteger(days) || days<0){$("message").textContent="Enter 0 for lifetime or a whole number of days (1 or more).";return;}
+  const expiresAt=days===0?null:new Date(Date.now()+days*86400000).toISOString();
+  const durationText=days===0?"lifetime":days+" day(s)";
+  const lockText=deviceId?"locked to the device ending in "+deviceId.slice(-4):"available on any device";
+  if(!confirm("Create a "+durationText+" key, "+lockText+"?"))return;
   $("createKeyBtn").disabled=true;$("createKeyBtn").textContent="Creating…";$("message").textContent="Creating key…";
   try{
     const result=await api({action:"create_key",key_type:"owner",device_id:deviceId,expires_at:expiresAt});
-    lastCreatedKey=result.key;$("createdKeyText").textContent=lastCreatedKey;$("deviceIdInput").value="";$("expiresAtInput").value="";$("createdKeyWrap").classList.remove("hidden");
+    lastCreatedKey=result.key;$("createdKeyText").textContent=lastCreatedKey;$("deviceIdInput").value="";$("durationDaysInput").value="0";$("createdKeyWrap").classList.remove("hidden");
     $("message").textContent="New ONYX key created. Copy and save it now.";
     await load();
   }catch(e){$("message").textContent=e.message||"Could not create key"}
